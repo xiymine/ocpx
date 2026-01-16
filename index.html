@@ -1,0 +1,2208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>拉新业务投放系统 - OCPX2（新）</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, "Microsoft YaHei", sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        /* 头部导航 */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 20px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: white;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* 主容器 */
+        .container {
+            display: flex;
+            height: calc(100vh - 62px);
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            width: 200px;
+            background: white;
+            border-right: 1px solid #e0e0e0;
+            padding: 20px 0;
+        }
+
+        .menu-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+
+        .menu-item:hover {
+            background: #f5f5f5;
+        }
+
+        .menu-item.active {
+            background: #e3f2fd;
+            border-left-color: #2196F3;
+            color: #2196F3;
+            font-weight: bold;
+        }
+
+        .menu-parent {
+            padding: 12px 20px;
+            font-weight: bold;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s;
+            user-select: none;
+        }
+
+        .menu-parent:hover {
+            background: #f5f5f5;
+        }
+
+        .menu-parent::before {
+            content: '▶';
+            display: inline-block;
+            margin-right: 8px;
+            font-size: 10px;
+            transition: transform 0.3s;
+        }
+
+        .menu-parent.expanded::before {
+            transform: rotate(90deg);
+        }
+
+        .submenu {
+            display: none;
+            background: #fafafa;
+        }
+
+        .submenu.show {
+            display: block;
+        }
+
+        .submenu .menu-item {
+            padding-left: 40px;
+            font-size: 14px;
+        }
+
+        /* 内容区域 */
+        .content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .page {
+            display: none;
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* 面包屑 */
+        .breadcrumb {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .breadcrumb span {
+            margin: 0 5px;
+        }
+
+        /* 筛选区域 */
+        .filter-section {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .filter-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .filter-item label {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .filter-item input,
+        .filter-item select {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        /* 按钮 */
+        .btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #2196F3;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1976D2;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-success {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-link {
+            background: none;
+            color: #2196F3;
+            text-decoration: none;
+            padding: 4px 8px;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-link:hover {
+            text-decoration: underline;
+        }
+
+        .btn-danger {
+            color: #f44336;
+        }
+
+        /* 表格 */
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f5f5f5;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #e0e0e0;
+            font-size: 14px;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+        }
+
+        tr:hover {
+            background: #fafafa;
+        }
+
+        .status-active {
+            color: #4CAF50;
+        }
+
+        .status-inactive {
+            color: #f44336;
+        }
+
+        /* 分页 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .pagination button {
+            padding: 5px 10px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background: #f5f5f5;
+        }
+
+        .pagination button.active {
+            background: #2196F3;
+            color: white;
+            border-color: #2196F3;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* 表单 */
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .form-section h3 {
+            font-size: 16px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #2196F3;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            max-width: 600px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .form-group label .required {
+            color: red;
+            margin-left: 2px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #2196F3;
+        }
+
+        .form-group .error {
+            color: #f44336;
+            font-size: 12px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        /* 策略组 */
+        .strategy-group {
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .strategy-group-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .strategy-group-header h4 {
+            font-size: 15px;
+            color: #333;
+        }
+
+        .strategy-group-delete {
+            color: #f44336;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        .config-table {
+            width: 100%;
+            font-size: 13px;
+        }
+
+        .config-table th {
+            background: #f9f9f9;
+            padding: 8px;
+            font-size: 12px;
+        }
+
+        .config-table td {
+            padding: 8px;
+        }
+
+        .config-table input,
+        .config-table select {
+            width: 100%;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            display: inline-block;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: #4CAF50;
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(20px);
+        }
+
+        .add-link {
+            color: #2196F3;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 10px;
+            display: inline-block;
+        }
+
+        .add-link:hover {
+            text-decoration: underline;
+        }
+
+        /* 弹窗 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: 8px;
+            padding: 30px;
+            max-width: 400px;
+            width: 90%;
+            animation: slideDown 0.3s;
+        }
+
+        .modal-header {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        /* 时段选择 */
+        .hour-selector {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .hour-item {
+            padding: 8px;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .hour-item.selected {
+            background: #2196F3;
+            color: white;
+            border-color: #2196F3;
+        }
+
+        /* 提示消息 */
+        .toast {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            padding: 15px 20px;
+            background: white;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 2000;
+            display: none;
+            animation: slideInRight 0.3s;
+        }
+
+        .toast.active {
+            display: block;
+        }
+
+        .toast.success {
+            border-left: 4px solid #4CAF50;
+        }
+
+        .toast.error {
+            border-left: 4px solid #f44336;
+        }
+
+        .toast.warning {
+            border-left: 4px solid #ff9800;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        /* 多选标签 */
+        .multi-select-display {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 5px;
+        }
+
+        .tag {
+            background: #e3f2fd;
+            color: #2196F3;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .tag-close {
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* 自定义多选下拉框 */
+        .custom-select {
+            position: relative;
+        }
+
+        .custom-select-trigger {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 40px;
+        }
+
+        .custom-select-trigger:hover {
+            border-color: #2196F3;
+        }
+
+        .custom-select-trigger.active {
+            border-color: #2196F3;
+        }
+
+        .custom-select-placeholder {
+            color: #999;
+        }
+
+        .custom-select-arrow {
+            transition: transform 0.3s;
+        }
+
+        .custom-select-trigger.active .custom-select-arrow {
+            transform: rotate(180deg);
+        }
+
+        .custom-select-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            border-top: none;
+            border-radius: 0 0 4px 4px;
+            max-height: 200px;
+            overflow-y: auto;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .custom-select-dropdown.active {
+            display: block;
+        }
+
+        .custom-select-option {
+            padding: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .custom-select-option:hover {
+            background: #f5f5f5;
+        }
+
+        .custom-select-option input[type="checkbox"] {
+            cursor: pointer;
+        }
+
+        .custom-select-values {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            flex: 1;
+        }
+
+        .custom-select-tag {
+            background: #e3f2fd;
+            color: #2196F3;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .custom-select-tag-close {
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .custom-select-tag-close:hover {
+            color: #f44336;
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部 -->
+    <div class="header">
+        <h1>拉新业务投放系统</h1>
+        <div class="user-info">
+            <div class="user-avatar">Z</div>
+            <span>Welcome, zhangs</span>
+        </div>
+    </div>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 侧边栏 -->
+        <div class="sidebar">
+            <div class="menu-parent expanded" onclick="toggleMenu(this)">OCPX2</div>
+            <div class="submenu show">
+                <div class="menu-item active" onclick="showPage('rule-list')">规则管理</div>
+                <div class="menu-item" onclick="showPage('template-list')">策略组模板管理</div>
+            </div>
+        </div>
+
+        <!-- 内容区域 -->
+        <div class="content">
+            <!-- 规则列表页 -->
+            <div id="rule-list" class="page active">
+                <div class="breadcrumb">
+                    当前位置：规则管理 > ocpx2（新）> 配置列表
+                </div>
+
+                <!-- 筛选区域 -->
+                <div class="filter-section">
+                    <div class="filter-row">
+                        <div class="filter-item">
+                            <label>规则ID</label>
+                            <input type="text" id="filter-rule-id" placeholder="请输入规则ID">
+                        </div>
+                        <div class="filter-item">
+                            <label>规则名称</label>
+                            <input type="text" id="filter-rule-name" placeholder="请输入规则名称">
+                        </div>
+                        <div class="filter-item">
+                            <label>投放配置ID</label>
+                            <input type="text" id="filter-config-id" placeholder="请输入投放配置ID">
+                        </div>
+                        <div class="filter-item">
+                            <label>策略配置ID</label>
+                            <input type="text" id="filter-strategy-id" placeholder="请输入策略配置ID">
+                        </div>
+                    </div>
+                    <div class="filter-row">
+                        <div class="filter-item">
+                            <label>产品名称</label>
+                            <select id="filter-product">
+                                <option value="">请选择</option>
+                                <option value="百度网盘">百度网盘</option>
+                                <option value="抖音">抖音</option>
+                                <option value="快手">快手</option>
+                                <option value="今日头条">今日头条</option>
+                            </select>
+                        </div>
+                        <div class="filter-item">
+                            <label>上报平台</label>
+                            <select id="filter-platform">
+                                <option value="">请选择</option>
+                                <option value="喜马拉雅-新">喜马拉雅-新</option>
+                                <option value="喜马拉雅-推">喜马拉雅-推</option>
+                                <option value="百度推广">百度推广</option>
+                            </select>
+                        </div>
+                        <div class="filter-item">
+                            <label>媒体</label>
+                            <select id="filter-media">
+                                <option value="">请选择</option>
+                                <option value="泛渠道">泛渠道</option>
+                                <option value="定向">定向</option>
+                                <option value="搜索">搜索</option>
+                                <option value="信息流">信息流</option>
+                            </select>
+                        </div>
+                        <div class="filter-item">
+                            <label>渠道号</label>
+                            <select id="filter-channel">
+                                <option value="">请选择</option>
+                                <option value="1463276">1463276</option>
+                                <option value="1463277">1463277</option>
+                                <option value="1463278">1463278</option>
+                                <option value="1463279">1463279</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="filter-row">
+                        <div class="filter-item">
+                            <label>链接ID</label>
+                            <select id="filter-link">
+                                <option value="">请选择</option>
+                                <option value="1463276-yy">1463276-yy</option>
+                                <option value="1463277-xx">1463277-xx</option>
+                                <option value="1463278-zz">1463278-zz</option>
+                                <option value="1463279-aa">1463279-aa</option>
+                            </select>
+                        </div>
+                        <div class="filter-item">
+                            <label>创建人</label>
+                            <input type="text" id="filter-creator" placeholder="请输入创建人">
+                        </div>
+                        <div class="filter-item">
+                            <label>当前状态</label>
+                            <select id="filter-status">
+                                <option value="">全部</option>
+                                <option value="1">启用</option>
+                                <option value="0">禁用</option>
+                            </select>
+                        </div>
+                        <div class="filter-item">
+                            <!-- 占位 -->
+                        </div>
+                    </div>
+                    <div class="filter-actions">
+                        <button class="btn btn-secondary" onclick="resetFilter()">重置</button>
+                        <button class="btn btn-primary" onclick="searchRules()">查询</button>
+                        <button class="btn btn-success" onclick="showPage('rule-form')">新增规则</button>
+                    </div>
+                </div>
+
+                <!-- 表格 -->
+                <div class="table-container">
+                    <table id="rule-table">
+                        <thead>
+                            <tr>
+                                <th>序号</th>
+                                <th>规则ID</th>
+                                <th>规则名称</th>
+                                <th>产品名称</th>
+                                <th>上报平台</th>
+                                <th>当前状态</th>
+                                <th>创建人</th>
+                                <th>创建时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rule-tbody">
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 分页 -->
+                <div class="pagination" id="rule-pagination">
+                </div>
+            </div>
+
+            <!-- 规则表单页 -->
+            <div id="rule-form" class="page">
+                <div class="breadcrumb">
+                    当前位置：规则管理 > ocpx2（新）> <span id="rule-form-title">新增规则</span>
+                    <button class="btn-link" onclick="showPage('rule-list')" style="float: right;">返回上一页</button>
+                </div>
+
+                <form id="ruleForm">
+                    <div class="form-section">
+                        <h3>投放产品信息</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>规则名称 <span class="required">*</span></label>
+                                <input type="text" id="rule-name" placeholder="请输入规则名称" required>
+                                <span class="error" id="rule-name-error"></span>
+                            </div>
+                            <div class="form-group">
+                                <label>产品名称 <span class="required">*</span></label>
+                                <div class="custom-select" id="rule-products-select">
+                                    <div class="custom-select-trigger">
+                                        <div class="custom-select-values">
+                                            <span class="custom-select-placeholder">请选择产品名称</span>
+                                        </div>
+                                        <span class="custom-select-arrow">▼</span>
+                                    </div>
+                                    <div class="custom-select-dropdown">
+                                        <div class="custom-select-option" data-value="百度网盘">
+                                            <input type="checkbox" value="百度网盘">
+                                            <span>百度网盘</span>
+                                        </div>
+                                        <div class="custom-select-option" data-value="抖音">
+                                            <input type="checkbox" value="抖音">
+                                            <span>抖音</span>
+                                        </div>
+                                        <div class="custom-select-option" data-value="快手">
+                                            <input type="checkbox" value="快手">
+                                            <span>快手</span>
+                                        </div>
+                                        <div class="custom-select-option" data-value="今日头条">
+                                            <input type="checkbox" value="今日头条">
+                                            <span>今日头条</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>上报平台 <span class="required">*</span></label>
+                                <div class="custom-select" id="rule-platforms-select">
+                                    <div class="custom-select-trigger">
+                                        <div class="custom-select-values">
+                                            <span class="custom-select-placeholder">请选择上报平台</span>
+                                        </div>
+                                        <span class="custom-select-arrow">▼</span>
+                                    </div>
+                                    <div class="custom-select-dropdown">
+                                        <div class="custom-select-option" data-value="喜马拉雅-新">
+                                            <input type="checkbox" value="喜马拉雅-新">
+                                            <span>喜马拉雅-新</span>
+                                        </div>
+                                        <div class="custom-select-option" data-value="喜马拉雅-推">
+                                            <input type="checkbox" value="喜马拉雅-推">
+                                            <span>喜马拉雅-推</span>
+                                        </div>
+                                        <div class="custom-select-option" data-value="百度推广">
+                                            <input type="checkbox" value="百度推广">
+                                            <span>百度推广</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>媒体 <span class="required">*</span></label>
+                                <div class="custom-select" id="rule-media-select">
+                                    <div class="custom-select-trigger">
+                                        <div class="custom-select-values">
+                                            <span class="custom-select-placeholder">请选择媒体</span>
+                                        </div>
+                                        <span class="custom-select-arrow">▼</span>
+                                    </div>
+                                    <div class="custom-select-dropdown">
+                                        <div class="custom-select-option" data-value="全部">
+                                            <input type="checkbox" value="全部">
+                                            <span>全部</span>
+                                        </div>
+                                        <div class="custom-select-option" data-value="泛渠道">
+                                            <input type="checkbox" value="泛渠道">
+                                            <span>泛渠道</span>
+                                        </div>
+                                        <div class="custom-select-option" data-value="定向">
+                                            <input type="checkbox" value="定向">
+                                            <span>定向</span>
+                                        </div>
+                                        <div class="custom-select-option" data-value="搜索">
+                                            <input type="checkbox" value="搜索">
+                                            <span>搜索</span>
+                                        </div>
+                                        <div class="custom-select-option" data-value="信息流">
+                                            <input type="checkbox" value="信息流">
+                                            <span>信息流</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>渠道号 <span class="required">*</span></label>
+                                <div class="custom-select" id="rule-channel-select">
+                                    <div class="custom-select-trigger">
+                                        <div class="custom-select-values">
+                                            <span class="custom-select-placeholder">请选择渠道号</span>
+                                        </div>
+                                        <span class="custom-select-arrow">▼</span>
+                                    </div>
+                                    <div class="custom-select-dropdown">
+                                        <div class="custom-select-option" data-value="全部">
+                                            <input type="checkbox" value="全部">
+                                            <span>全部</span>
+                                        </div>
+                                        <div class="custom-select-option" data-value="1463276">
+                                            <input type="checkbox" value="1463276">
+                                            <span>1463276</span>
+                                        </div>
+                                        <div class="custom-select-option" data-value="1463277">
+                                            <input type="checkbox" value="1463277">
+                                            <span>1463277</span>
+                                        </div>
+                                        <div class="custom-select-option" data-value="1463278">
+                                            <input type="checkbox" value="1463278">
+                                            <span>1463278</span>
+                                        </div>
+                                        <div class="custom-select-option" data-value="1463279">
+                                            <input type="checkbox" value="1463279">
+                                            <span>1463279</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>链接ID <span class="required">*</span></label>
+                                <div class="custom-select" id="rule-link-select">
+                                    <div class="custom-select-trigger">
+                                        <div class="custom-select-values">
+                                            <span class="custom-select-placeholder">请选择链接ID</span>
+                                        </div>
+                                        <span class="custom-select-arrow">▼</span>
+                                    </div>
+                                    <div class="custom-select-dropdown">
+                                        <div class="custom-select-option" data-value="全部">
+                                            <input type="checkbox" value="全部">
+                                            <span>全部</span>
+                                        </div>
+                                        <div class="custom-select-option" data-value="1463276-yy">
+                                            <input type="checkbox" value="1463276-yy">
+                                            <span>1463276-yy</span>
+                                        </div>
+                                        <div class="custom-select-option" data-value="1463277-xx">
+                                            <input type="checkbox" value="1463277-xx">
+                                            <span>1463277-xx</span>
+                                        </div>
+                                        <div class="custom-select-option" data-value="1463278-zz">
+                                            <input type="checkbox" value="1463278-zz">
+                                            <span>1463278-zz</span>
+                                        </div>
+                                        <div class="custom-select-option" data-value="1463279-aa">
+                                            <input type="checkbox" value="1463279-aa">
+                                            <span>1463279-aa</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>策略组模板 <span class="required">*</span></label>
+                                <div class="custom-select" id="rule-templates-select">
+                                    <div class="custom-select-trigger">
+                                        <div class="custom-select-values">
+                                            <span class="custom-select-placeholder">请选择策略组模板</span>
+                                        </div>
+                                        <span class="custom-select-arrow">▼</span>
+                                    </div>
+                                    <div class="custom-select-dropdown" id="rule-templates-dropdown">
+                                        <!-- 动态加载模板选项 -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="showPage('rule-list')">取消</button>
+                        <button type="submit" class="btn btn-primary">确定</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- 模板列表页 -->
+            <div id="template-list" class="page">
+                <div class="breadcrumb">
+                    当前位置：规则管理 > ocpx2（新）> 策略组模板列表
+                </div>
+
+                <!-- 筛选区域 -->
+                <div class="filter-section">
+                    <div class="filter-row">
+                        <div class="filter-item">
+                            <label>模板ID</label>
+                            <input type="text" id="filter-template-id" placeholder="请输入模板ID">
+                        </div>
+                        <div class="filter-item">
+                            <label>模板名称</label>
+                            <input type="text" id="filter-template-name" placeholder="请输入模板名称">
+                        </div>
+                        <div class="filter-item">
+                            <label>策略配置ID</label>
+                            <input type="text" id="filter-template-strategy-id" placeholder="请输入策略配置ID">
+                        </div>
+                        <div class="filter-item">
+                            <label>当前状态</label>
+                            <select id="filter-template-status">
+                                <option value="">全部</option>
+                                <option value="1">启用</option>
+                                <option value="0">禁用</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="filter-actions">
+                        <button class="btn btn-secondary" onclick="resetTemplateFilter()">重置</button>
+                        <button class="btn btn-primary" onclick="searchTemplates()">查询</button>
+                        <button class="btn btn-success" onclick="showPage('template-form')">新增模板</button>
+                    </div>
+                </div>
+
+                <!-- 表格 -->
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>序号</th>
+                                <th>模板ID</th>
+                                <th>模板名称</th>
+                                <th>创建人</th>
+                                <th>创建时间</th>
+                                <th>当前状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="template-tbody">
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 分页 -->
+                <div class="pagination" id="template-pagination">
+                </div>
+            </div>
+
+            <!-- 模板表单页 -->
+            <div id="template-form" class="page">
+                <div class="breadcrumb">
+                    当前位置：规则管理 > ocpx2（新）> <span id="template-form-title">新增模板</span>
+                    <button class="btn-link" onclick="showPage('template-list')" style="float: right;">返回上一页</button>
+                </div>
+
+                <form id="templateForm">
+                    <div class="form-section">
+                        <div class="form-group">
+                            <label>模板名称 <span class="required">*</span></label>
+                            <input type="text" id="template-name" placeholder="请输入模板名称" required>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>上报产品信息</h3>
+                        <div id="strategy-groups-container">
+                        </div>
+                        <span class="add-link" onclick="addStrategyGroup()">+ 新增策略组</span>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="showPage('template-list')">取消</button>
+                        <button type="submit" class="btn btn-primary">确定</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 确认弹窗 -->
+    <div id="confirmModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header" id="modal-title">确认操作</div>
+            <div class="modal-body" id="modal-body">确定要执行此操作吗？</div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+                <button class="btn btn-primary" id="modal-confirm">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 时段选择弹窗 -->
+    <div id="hourModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">选择上报时段</div>
+            <div class="modal-body">
+                <div class="hour-selector" id="hour-selector">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeHourModal()">取消</button>
+                <button class="btn btn-primary" onclick="confirmHourSelection()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示消息 -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // 数据存储
+        let rules = JSON.parse(localStorage.getItem('rules')) || [];
+        let templates = JSON.parse(localStorage.getItem('templates')) || [];
+        let currentEditId = null;
+        let currentHourConfig = null;
+
+        // 初始化
+        function init() {
+            // 初始化示例数据
+            if (templates.length === 0) {
+                templates = [
+                    {
+                        id: 'CL001',
+                        name: '快手双端-配置子策略-0115',
+                        status: 1,
+                        creator: 'gongmt',
+                        createTime: '2025-07-11 10:00:02',
+                        strategyGroups: [
+                            {
+                                name: '策略组1',
+                                intervalTime: 0,
+                                configs: [
+                                    {
+                                        product: '百度网盘',
+                                        platform: '喜马拉雅-新',
+                                        channel: '1463276',
+                                        configId: '20251218163401132253',
+                                        media: '泛渠道定',
+                                        linkId: '1463276-yy',
+                                        hours: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18],
+                                        receiveOcpx3: false,
+                                        reportStatus: true,
+                                        reportRatio: 100,
+                                        callbackRatio: 0
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        id: 'CL002',
+                        name: '抖音配置模板',
+                        status: 1,
+                        creator: 'gongmt',
+                        createTime: '2025-07-11 11:00:00',
+                        strategyGroups: []
+                    }
+                ];
+                saveTemplates();
+            }
+
+            if (rules.length === 0) {
+                rules = [
+                    {
+                        id: '20260114194511617088465',
+                        name: '快手极速版_百度搜索_137201-chj-bdss',
+                        products: ['快手', '快手极速版'],
+                        platforms: ['百度推广'],
+                        media: ['泛渠道', '定向'],
+                        channel: ['1463276', '1463277'],
+                        linkId: ['1463276-yy', '1463277-xx'],
+                        templates: ['CL001'],
+                        status: 1,
+                        creator: 'gongmt',
+                        createTime: '2025-07-11 10:00:02'
+                    }
+                ];
+                saveRules();
+            }
+
+            renderRuleList();
+            renderTemplateList();
+            updateTemplateOptions();
+        }
+
+        // 切换菜单展开/收起
+        function toggleMenu(element) {
+            const submenu = element.nextElementSibling;
+            element.classList.toggle('expanded');
+            submenu.classList.toggle('show');
+        }
+
+        // 显示页面
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+
+            document.getElementById(pageId).classList.add('active');
+
+            if (pageId === 'rule-list') {
+                document.querySelectorAll('.menu-item')[0].classList.add('active');
+                currentEditId = null;
+            } else if (pageId === 'template-list') {
+                document.querySelectorAll('.menu-item')[1].classList.add('active');
+                currentEditId = null;
+            } else if (pageId === 'rule-form') {
+                document.querySelectorAll('.menu-item')[0].classList.add('active');
+                if (!currentEditId) {
+                    resetRuleForm();
+                }
+            } else if (pageId === 'template-form') {
+                document.querySelectorAll('.menu-item')[1].classList.add('active');
+                if (!currentEditId) {
+                    resetTemplateForm();
+                }
+            }
+        }
+
+        // 显示提示消息
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type} active`;
+            setTimeout(() => {
+                toast.classList.remove('active');
+            }, 2000);
+        }
+
+        // === 规则管理 ===
+
+        // 渲染规则列表
+        function renderRuleList() {
+            const tbody = document.getElementById('rule-tbody');
+
+            if (rules.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" class="empty-state"><div class="empty-state-icon">📋</div><div>暂无数据</div></td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = rules.map((rule, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${rule.id}</td>
+                    <td>${rule.name}</td>
+                    <td>${rule.products.join(', ')}</td>
+                    <td>${rule.platforms.join(', ')}</td>
+                    <td class="${rule.status ? 'status-active' : 'status-inactive'}">
+                        ${rule.status ? '启用' : '禁用'}
+                    </td>
+                    <td>${rule.creator}</td>
+                    <td>${rule.createTime}</td>
+                    <td>
+                        <button class="btn-link" onclick="editRule('${rule.id}')">编辑</button>
+                        <button class="btn-link ${rule.status ? 'btn-danger' : ''}" onclick="toggleRuleStatus('${rule.id}')">
+                            ${rule.status ? '禁用' : '启用'}
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // 编辑规则
+        function editRule(id) {
+            const rule = rules.find(r => r.id === id);
+            if (!rule) return;
+
+            currentEditId = id;
+            document.getElementById('rule-form-title').textContent = '编辑规则';
+            document.getElementById('rule-name').value = rule.name;
+
+            // 设置自定义多选框的值
+            setCustomSelectValues('rule-products-select', rule.products);
+            setCustomSelectValues('rule-platforms-select', rule.platforms);
+            setCustomSelectValues('rule-media-select', rule.media);
+            setCustomSelectValues('rule-channel-select', rule.channel);
+            setCustomSelectValues('rule-link-select', rule.linkId);
+            setCustomSelectValues('rule-templates-select', rule.templates);
+
+            showPage('rule-form');
+        }
+
+        // 切换规则状态
+        function toggleRuleStatus(id) {
+            const rule = rules.find(r => r.id === id);
+            if (!rule) return;
+
+            showConfirm(
+                rule.status ? '禁用规则' : '启用规则',
+                rule.status ? '确定要禁用该规则吗？禁用后该规则将不再生效。' : '确定要启用该规则吗？',
+                () => {
+                    rule.status = rule.status ? 0 : 1;
+                    saveRules();
+                    renderRuleList();
+                    showToast(rule.status ? '启用成功' : '禁用成功');
+                }
+            );
+        }
+
+        // 重置规则表单
+        function resetRuleForm() {
+            currentEditId = null;
+            document.getElementById('rule-form-title').textContent = '新增规则';
+            document.getElementById('ruleForm').reset();
+
+            // 重置所有自定义下拉框
+            resetCustomSelect('rule-products-select');
+            resetCustomSelect('rule-platforms-select');
+            resetCustomSelect('rule-media-select');
+            resetCustomSelect('rule-channel-select');
+            resetCustomSelect('rule-link-select');
+            resetCustomSelect('rule-templates-select');
+        }
+
+        // 保存规则
+        document.getElementById('ruleForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('rule-name').value.trim();
+            const products = getCustomSelectValues('rule-products-select');
+            const platforms = getCustomSelectValues('rule-platforms-select');
+            const media = getCustomSelectValues('rule-media-select');
+            const channel = getCustomSelectValues('rule-channel-select');
+            const linkId = getCustomSelectValues('rule-link-select');
+            const templateIds = getCustomSelectValues('rule-templates-select');
+
+            if (!name || products.length === 0 || platforms.length === 0 || media.length === 0 || channel.length === 0 || linkId.length === 0 || templateIds.length === 0) {
+                showToast('请填写所有���填项', 'error');
+                return;
+            }
+
+            if (currentEditId) {
+                // 编辑
+                const rule = rules.find(r => r.id === currentEditId);
+                rule.name = name;
+                rule.products = products;
+                rule.platforms = platforms;
+                rule.media = media;
+                rule.channel = channel;
+                rule.linkId = linkId;
+                rule.templates = templateIds;
+                showToast('编辑成功');
+            } else {
+                // 新增
+                const newRule = {
+                    id: Date.now().toString(),
+                    name,
+                    products,
+                    platforms,
+                    media,
+                    channel,
+                    linkId,
+                    templates: templateIds,
+                    status: 1,
+                    creator: 'gongmt',
+                    createTime: new Date().toLocaleString('zh-CN')
+                };
+                rules.unshift(newRule);
+                showToast('新增成功');
+            }
+
+            saveRules();
+            renderRuleList();
+            showPage('rule-list');
+        });
+
+
+        // 筛选
+        function searchRules() {
+            const ruleId = document.getElementById('filter-rule-id').value.trim().toLowerCase();
+            const ruleName = document.getElementById('filter-rule-name').value.trim().toLowerCase();
+            const configId = document.getElementById('filter-config-id').value.trim().toLowerCase();
+            const strategyId = document.getElementById('filter-strategy-id').value.trim().toLowerCase();
+            const product = document.getElementById('filter-product').value;
+            const platform = document.getElementById('filter-platform').value;
+            const media = document.getElementById('filter-media').value;
+            const channel = document.getElementById('filter-channel').value;
+            const link = document.getElementById('filter-link').value;
+            const creator = document.getElementById('filter-creator').value.trim().toLowerCase();
+            const status = document.getElementById('filter-status').value;
+
+            const filteredRules = rules.filter(rule => {
+                // 规则ID筛选
+                if (ruleId && !rule.id.toLowerCase().includes(ruleId)) {
+                    return false;
+                }
+                // 规则名称筛选
+                if (ruleName && !rule.name.toLowerCase().includes(ruleName)) {
+                    return false;
+                }
+                // 产品名称筛选
+                if (product && !rule.products.includes(product)) {
+                    return false;
+                }
+                // 上报平台筛选
+                if (platform && !rule.platforms.includes(platform)) {
+                    return false;
+                }
+                // 媒体筛选
+                if (media && !rule.media.includes(media)) {
+                    return false;
+                }
+                // 渠道号筛选
+                if (channel && !rule.channel.includes(channel)) {
+                    return false;
+                }
+                // 链接ID筛选
+                if (link && !rule.linkId.includes(link)) {
+                    return false;
+                }
+                // 创建人筛选
+                if (creator && !rule.creator.toLowerCase().includes(creator)) {
+                    return false;
+                }
+                // 状态筛选
+                if (status !== '' && rule.status !== parseInt(status)) {
+                    return false;
+                }
+                return true;
+            });
+
+            // 渲染筛选后的列表
+            renderFilteredRules(filteredRules);
+            showToast(`查询完成，共找到 ${filteredRules.length} 条记录`);
+        }
+
+        function renderFilteredRules(filteredRules) {
+            const tbody = document.getElementById('rule-tbody');
+
+            if (filteredRules.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" class="empty-state"><div class="empty-state-icon">📋</div><div>未找到符合条件的数据</div></td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filteredRules.map((rule, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${rule.id}</td>
+                    <td>${rule.name}</td>
+                    <td>${rule.products.join(', ')}</td>
+                    <td>${rule.platforms.join(', ')}</td>
+                    <td class="${rule.status ? 'status-active' : 'status-inactive'}">
+                        ${rule.status ? '启用' : '禁用'}
+                    </td>
+                    <td>${rule.creator}</td>
+                    <td>${rule.createTime}</td>
+                    <td>
+                        <button class="btn-link" onclick="editRule('${rule.id}')">编辑</button>
+                        <button class="btn-link ${rule.status ? 'btn-danger' : ''}" onclick="toggleRuleStatus('${rule.id}')">
+                            ${rule.status ? '禁用' : '启用'}
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function resetFilter() {
+            document.getElementById('filter-rule-id').value = '';
+            document.getElementById('filter-rule-name').value = '';
+            document.getElementById('filter-config-id').value = '';
+            document.getElementById('filter-strategy-id').value = '';
+            document.getElementById('filter-product').value = '';
+            document.getElementById('filter-platform').value = '';
+            document.getElementById('filter-media').value = '';
+            document.getElementById('filter-channel').value = '';
+            document.getElementById('filter-link').value = '';
+            document.getElementById('filter-creator').value = '';
+            document.getElementById('filter-status').value = '';
+            // 重新渲染完整列表
+            renderRuleList();
+        }
+
+        // === 模板管理 ===
+
+        // 渲染模板列表
+        function renderTemplateList() {
+            const tbody = document.getElementById('template-tbody');
+
+            if (templates.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="empty-state"><div class="empty-state-icon">📋</div><div>暂无数据</div></td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = templates.map((template, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${template.id}</td>
+                    <td>${template.name}</td>
+                    <td>${template.creator}</td>
+                    <td>${template.createTime}</td>
+                    <td class="${template.status ? 'status-active' : 'status-inactive'}">
+                        ${template.status ? '启用' : '禁用'}
+                    </td>
+                    <td>
+                        <button class="btn-link" onclick="editTemplate('${template.id}')">编辑</button>
+                        <button class="btn-link ${template.status ? 'btn-danger' : ''}" onclick="toggleTemplateStatus('${template.id}')">
+                            ${template.status ? '禁用' : '启用'}
+                        </button>
+                        <button class="btn-link" onclick="showTemplateUsage('${template.id}')">使用情况</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // 编辑模板
+        function editTemplate(id) {
+            const template = templates.find(t => t.id === id);
+            if (!template) return;
+
+            currentEditId = id;
+            document.getElementById('template-form-title').textContent = '编辑模板';
+            document.getElementById('template-name').value = template.name;
+
+            // 清空策略组容器
+            document.getElementById('strategy-groups-container').innerHTML = '';
+
+            // 渲染策略组
+            template.strategyGroups.forEach((group, index) => {
+                addStrategyGroup(group, index);
+            });
+
+            showPage('template-form');
+        }
+
+        // 切换模板状态
+        function toggleTemplateStatus(id) {
+            const template = templates.find(t => t.id === id);
+            if (!template) return;
+
+            // 检查是否被规则引用
+            const usedByRules = rules.filter(r => r.templates.includes(id));
+            let message = template.status ? '确定要禁用该模板吗？' : '确定要启用该模板吗？';
+
+            if (usedByRules.length > 0 && template.status) {
+                message = `该模板被${usedByRules.length}个规则引用，禁用后这些规则将受影响，确定要禁用吗？`;
+            }
+
+            showConfirm(
+                template.status ? '禁用模板' : '启用模板',
+                message,
+                () => {
+                    template.status = template.status ? 0 : 1;
+                    saveTemplates();
+                    renderTemplateList();
+                    updateTemplateOptions();
+                    showToast(template.status ? '启用成功' : '禁用成功');
+                }
+            );
+        }
+
+        // 显示模板使用情况
+        function showTemplateUsage(id) {
+            const usedByRules = rules.filter(r => r.templates.includes(id));
+            if (usedByRules.length === 0) {
+                showToast('该模板暂未被任何规则引用', 'warning');
+            } else {
+                const message = `该模板被以下${usedByRules.length}个规则引用：\n\n` +
+                    usedByRules.map(r => `• ${r.name}`).join('\n');
+                alert(message);
+            }
+        }
+
+        // 重置模板表单
+        function resetTemplateForm() {
+            currentEditId = null;
+            document.getElementById('template-form-title').textContent = '新增模板';
+            document.getElementById('templateForm').reset();
+            document.getElementById('strategy-groups-container').innerHTML = '';
+            addStrategyGroup(); // 默认添加一个策略组
+        }
+
+        // 添加策略组
+        let strategyGroupCounter = 0;
+        function addStrategyGroup(groupData = null, index = null) {
+            const groupId = index !== null ? index : strategyGroupCounter++;
+            const container = document.getElementById('strategy-groups-container');
+
+            const groupDiv = document.createElement('div');
+            groupDiv.className = 'strategy-group';
+            groupDiv.id = `strategy-group-${groupId}`;
+
+            const configs = groupData ? groupData.configs : [{
+                product: '',
+                platform: '',
+                channel: '',
+                configId: '',
+                media: '',
+                linkId: '',
+                hours: [],
+                receiveOcpx3: false,
+                reportStatus: true,
+                reportRatio: 100,
+                callbackRatio: 0
+            }];
+
+            groupDiv.innerHTML = `
+                <div class="strategy-group-header" style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+                    <span style="font-size: 16px; font-weight: bold; color: #333;">${groupId + 1}</span>
+                    <input type="text" class="strategy-group-name" value="${groupData ? groupData.name : '策略组' + (groupId + 1)}" placeholder="请输入策略组名称" style="border: 1px solid #ddd; padding: 8px 12px; border-radius: 4px; font-size: 14px; width: 200px;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <label style="margin: 0; font-size: 14px; white-space: nowrap;">与主投点击上报间隔时间（秒）：</label>
+                        <input type="number" class="interval-time" value="${groupData ? groupData.intervalTime : 0}" min="0" style="border: 1px solid #ddd; padding: 8px 12px; border-radius: 4px; font-size: 14px; width: 80px;">
+                    </div>
+                    <span class="strategy-group-delete" onclick="removeStrategyGroup(${groupId})" style="cursor: pointer; font-size: 20px; margin-left: auto;">🗑️</span>
+                </div>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th>产品名称</th>
+                            <th>上报平台</th>
+                            <th>渠道号</th>
+                            <th>配置ID</th>
+                            <th>媒体</th>
+                            <th>链接ID</th>
+                            <th>上报时段</th>
+                            <th>OCPX3数据</th>
+                            <th>上报状态</th>
+                            <th>上报比例</th>
+                            <th>回传比例</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody class="config-tbody" id="config-tbody-${groupId}">
+                    </tbody>
+                </table>
+                <span class="add-link" onclick="addConfigRow(${groupId})">+ 新增上报配置ID</span>
+            `;
+
+            container.appendChild(groupDiv);
+
+            // 添加配置行
+            configs.forEach(config => {
+                addConfigRow(groupId, config);
+            });
+        }
+
+        // 删除策略组
+        function removeStrategyGroup(groupId) {
+            showConfirm(
+                '删除策略组',
+                '确定要删除该策略组吗？该策略组下的所有配置都将被删除。',
+                () => {
+                    document.getElementById(`strategy-group-${groupId}`).remove();
+                    showToast('删除成功');
+                }
+            );
+        }
+
+        // 添加配置行
+        function addConfigRow(groupId, configData = null) {
+            const tbody = document.getElementById(`config-tbody-${groupId}`);
+            const rowId = Date.now();
+
+            const tr = document.createElement('tr');
+            tr.id = `config-row-${rowId}`;
+            tr.innerHTML = `
+                <td>
+                    <select class="config-product">
+                        <option value="">请选择产品</option>
+                        <option value="百度网盘" ${configData && configData.product === '百度网盘' ? 'selected' : ''}>百度网盘</option>
+                        <option value="抖音" ${configData && configData.product === '抖音' ? 'selected' : ''}>抖音</option>
+                        <option value="快手" ${configData && configData.product === '快手' ? 'selected' : ''}>快手</option>
+                    </select>
+                </td>
+                <td>
+                    <select class="config-platform">
+                        <option value="">请选择平台</option>
+                        <option value="喜马拉雅-新" ${configData && configData.platform === '喜马拉雅-新' ? 'selected' : ''}>喜马拉雅-新</option>
+                        <option value="百度推广" ${configData && configData.platform === '百度推广' ? 'selected' : ''}>百度推广</option>
+                    </select>
+                </td>
+                <td>
+                    <select class="config-channel">
+                        <option value="">请选择渠道</option>
+                        <option value="1463276" ${configData && configData.channel === '1463276' ? 'selected' : ''}>1463276</option>
+                        <option value="1463277" ${configData && configData.channel === '1463277' ? 'selected' : ''}>1463277</option>
+                    </select>
+                </td>
+                <td><input type="text" class="config-id" value="${configData ? configData.configId : ''}" placeholder="请输入配置ID"></td>
+                <td><span class="config-media" style="color: #666; font-size: 13px;">${configData ? configData.media : '-'}</span></td>
+                <td><span class="config-link" style="color: #666; font-size: 13px;">${configData ? configData.linkId : '-'}</span></td>
+                <td>
+                    <button type="button" class="btn-link" onclick="selectHours(${rowId})">
+                        <span class="hour-display">${configData && configData.hours.length > 0 ? configData.hours.join(',') : '选择时段'}</span>
+                    </button>
+                    <input type="hidden" class="config-hours" value="${configData ? configData.hours.join(',') : ''}">
+                </td>
+                <td>
+                    <label class="toggle-switch">
+                        <input type="checkbox" class="config-ocpx3" ${configData && configData.receiveOcpx3 ? 'checked' : ''}>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </td>
+                <td>
+                    <label class="toggle-switch">
+                        <input type="checkbox" class="config-status" ${!configData || configData.reportStatus ? 'checked' : ''}>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </td>
+                <td><input type="number" class="config-report-ratio" value="${configData ? configData.reportRatio : 100}" min="0" max="100"></td>
+                <td><input type="number" class="config-callback-ratio" value="${configData ? configData.callbackRatio : 0}" min="0" max="100"></td>
+                <td>
+                    <button type="button" class="btn-link btn-danger" onclick="removeConfigRow(${rowId})">删除</button>
+                </td>
+            `;
+
+            tbody.appendChild(tr);
+        }
+
+        // 删除配置行
+        function removeConfigRow(rowId) {
+            showConfirm(
+                '删除配置',
+                '确定要删除该配置吗？',
+                () => {
+                    document.getElementById(`config-row-${rowId}`).remove();
+                    showToast('删除成功');
+                }
+            );
+        }
+
+        // 选择时段
+        function selectHours(rowId) {
+            currentHourConfig = rowId;
+            const row = document.getElementById(`config-row-${rowId}`);
+            const hoursInput = row.querySelector('.config-hours');
+            const selectedHours = hoursInput.value ? hoursInput.value.split(',').map(Number) : [];
+
+            const selector = document.getElementById('hour-selector');
+            selector.innerHTML = '';
+
+            for (let i = 0; i < 24; i++) {
+                const hourItem = document.createElement('div');
+                hourItem.className = 'hour-item' + (selectedHours.includes(i) ? ' selected' : '');
+                hourItem.textContent = i + '点';
+                hourItem.dataset.hour = i;
+                hourItem.onclick = function() {
+                    this.classList.toggle('selected');
+                };
+                selector.appendChild(hourItem);
+            }
+
+            document.getElementById('hourModal').classList.add('active');
+        }
+
+        // 确认时段选择
+        function confirmHourSelection() {
+            const selected = Array.from(document.querySelectorAll('.hour-item.selected'))
+                .map(item => parseInt(item.dataset.hour))
+                .sort((a, b) => a - b);
+
+            const row = document.getElementById(`config-row-${currentHourConfig}`);
+            const hoursInput = row.querySelector('.config-hours');
+            const hourDisplay = row.querySelector('.hour-display');
+
+            hoursInput.value = selected.join(',');
+            hourDisplay.textContent = selected.length > 0 ? selected.join(',') : '选择时段';
+
+            closeHourModal();
+        }
+
+        function closeHourModal() {
+            document.getElementById('hourModal').classList.remove('active');
+        }
+
+        // 保存模板
+        document.getElementById('templateForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('template-name').value.trim();
+            if (!name) {
+                showToast('请输入模板名称', 'error');
+                return;
+            }
+
+            // 收集策略组数据
+            const strategyGroups = [];
+            document.querySelectorAll('.strategy-group').forEach(groupDiv => {
+                const groupName = groupDiv.querySelector('.strategy-group-name').value.trim() || '策略组';
+                const intervalTime = parseInt(groupDiv.querySelector('.interval-time').value) || 0;
+
+                const configs = [];
+                groupDiv.querySelectorAll('.config-tbody tr').forEach(row => {
+                    const product = row.querySelector('.config-product').value;
+                    const platform = row.querySelector('.config-platform').value;
+                    const channel = row.querySelector('.config-channel').value;
+                    const configId = row.querySelector('.config-id').value.trim();
+                    const hours = row.querySelector('.config-hours').value;
+
+                    // 只要填写了基本配置项就添加（产品、平台、渠道号、配置ID）
+                    if (product && platform && channel && configId) {
+                        configs.push({
+                            product,
+                            platform,
+                            channel,
+                            configId,
+                            media: row.querySelector('.config-media').textContent,
+                            linkId: row.querySelector('.config-link').textContent,
+                            hours: hours ? hours.split(',').map(Number) : [],
+                            receiveOcpx3: row.querySelector('.config-ocpx3').checked,
+                            reportStatus: row.querySelector('.config-status').checked,
+                            reportRatio: parseInt(row.querySelector('.config-report-ratio').value),
+                            callbackRatio: parseInt(row.querySelector('.config-callback-ratio').value)
+                        });
+                    }
+                });
+
+                if (configs.length > 0) {
+                    strategyGroups.push({
+                        name: groupName,
+                        intervalTime,
+                        configs
+                    });
+                }
+            });
+
+            if (strategyGroups.length === 0) {
+                showToast('请至少添加一个策略组配置', 'error');
+                return;
+            }
+
+            if (currentEditId) {
+                // 编辑
+                const template = templates.find(t => t.id === currentEditId);
+                template.name = name;
+                template.strategyGroups = strategyGroups;
+                showToast('编辑成功');
+            } else {
+                // 新增
+                const newTemplate = {
+                    id: 'CL' + String(templates.length + 1).padStart(3, '0'),
+                    name,
+                    strategyGroups,
+                    status: 1,
+                    creator: 'gongmt',
+                    createTime: new Date().toLocaleString('zh-CN')
+                };
+                templates.push(newTemplate);
+                showToast('新增成功');
+            }
+
+            saveTemplates();
+            renderTemplateList();
+            updateTemplateOptions();
+            showPage('template-list');
+        });
+
+        // 更新模板选项
+        function updateTemplateOptions() {
+            const dropdown = document.getElementById('rule-templates-dropdown');
+            if (!dropdown) return;
+
+            dropdown.innerHTML = templates
+                .filter(t => t.status === 1)
+                .map(t => `
+                    <div class="custom-select-option" data-value="${t.id}">
+                        <input type="checkbox" value="${t.id}">
+                        <span>${t.name}</span>
+                    </div>
+                `).join('');
+
+            // 重新绑定事件
+            const selectElement = document.getElementById('rule-templates-select');
+            if (selectElement) {
+                const options = selectElement.querySelectorAll('.custom-select-option');
+                options.forEach(option => {
+                    const checkbox = option.querySelector('input[type="checkbox"]');
+
+                    // 移除旧的事件监听器，添加新的
+                    const newOption = option.cloneNode(true);
+                    option.parentNode.replaceChild(newOption, option);
+
+                    const newCheckbox = newOption.querySelector('input[type="checkbox"]');
+
+                    newOption.addEventListener('click', function(e) {
+                        if (e.target !== newCheckbox) {
+                            newCheckbox.checked = !newCheckbox.checked;
+                        }
+                        updateCustomSelectDisplay('rule-templates-select');
+                    });
+
+                    newCheckbox.addEventListener('change', function() {
+                        updateCustomSelectDisplay('rule-templates-select');
+                    });
+                });
+            }
+        }
+
+        // 筛选模板
+        function searchTemplates() {
+            const templateId = document.getElementById('filter-template-id').value.trim().toLowerCase();
+            const templateName = document.getElementById('filter-template-name').value.trim().toLowerCase();
+            const strategyId = document.getElementById('filter-template-strategy-id').value.trim().toLowerCase();
+            const status = document.getElementById('filter-template-status').value;
+
+            const filteredTemplates = templates.filter(template => {
+                // 模板ID筛选
+                if (templateId && !template.id.toLowerCase().includes(templateId)) {
+                    return false;
+                }
+
+                // 模板名称筛选（模糊查询）
+                if (templateName && !template.name.toLowerCase().includes(templateName)) {
+                    return false;
+                }
+
+                // 策略配置ID筛选
+                if (strategyId) {
+                    const hasMatchingConfig = template.strategyGroups.some(group =>
+                        group.configs.some(config =>
+                            config.configId.toLowerCase().includes(strategyId)
+                        )
+                    );
+                    if (!hasMatchingConfig) {
+                        return false;
+                    }
+                }
+
+                // 状态筛选
+                if (status !== '' && template.status !== parseInt(status)) {
+                    return false;
+                }
+
+                return true;
+            });
+
+            renderFilteredTemplates(filteredTemplates);
+            showToast(`查询完成，共找到 ${filteredTemplates.length} 条记录`);
+        }
+
+        // 渲染筛选后的模板列表
+        function renderFilteredTemplates(filteredTemplates) {
+            const tbody = document.getElementById('template-tbody');
+
+            if (filteredTemplates.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="empty-state"><div class="empty-state-icon">📋</div><div>未找到相关数据</div></td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filteredTemplates.map((template, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${template.id}</td>
+                    <td>${template.name}</td>
+                    <td>${template.creator}</td>
+                    <td>${template.createTime}</td>
+                    <td><span class="${template.status === 1 ? 'status-active' : 'status-inactive'}">${template.status === 1 ? '启用' : '禁用'}</span></td>
+                    <td>
+                        <a href="javascript:void(0)" onclick="editTemplate('${template.id}')">编辑</a> |
+                        <a href="javascript:void(0)" onclick="toggleTemplateStatus('${template.id}')" ${template.status === 0 ? 'class="danger"' : ''}>${template.status === 1 ? '禁用' : '启用'}</a> |
+                        <a href="javascript:void(0)" onclick="viewTemplateUsage('${template.id}')">使用情况</a>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function resetTemplateFilter() {
+            document.getElementById('filter-template-id').value = '';
+            document.getElementById('filter-template-name').value = '';
+            document.getElementById('filter-template-strategy-id').value = '';
+            document.getElementById('filter-template-status').value = '';
+            // 重新渲染完整列表
+            renderTemplateList();
+        }
+
+        // === 通用功能 ===
+
+        // 确认弹窗
+        function showConfirm(title, message, onConfirm) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-body').textContent = message;
+            document.getElementById('confirmModal').classList.add('active');
+
+            document.getElementById('modal-confirm').onclick = function() {
+                onConfirm();
+                closeModal();
+            };
+        }
+
+        function closeModal() {
+            document.getElementById('confirmModal').classList.remove('active');
+        }
+
+        // 数据持久化
+        function saveRules() {
+            localStorage.setItem('rules', JSON.stringify(rules));
+        }
+
+        function saveTemplates() {
+            localStorage.setItem('templates', JSON.stringify(templates));
+        }
+
+        // === 自定义多选下拉框功能 ===
+        function initCustomSelect(selectId) {
+            const selectElement = document.getElementById(selectId);
+            if (!selectElement) return;
+
+            const trigger = selectElement.querySelector('.custom-select-trigger');
+            const dropdown = selectElement.querySelector('.custom-select-dropdown');
+            const valuesContainer = selectElement.querySelector('.custom-select-values');
+            const placeholder = selectElement.querySelector('.custom-select-placeholder');
+            const options = selectElement.querySelectorAll('.custom-select-option');
+
+            // 点击触发器展开/收起下拉框
+            trigger.addEventListener('click', function(e) {
+                e.stopPropagation();
+
+                // 关闭其他下拉框
+                document.querySelectorAll('.custom-select-dropdown.active').forEach(d => {
+                    if (d !== dropdown) {
+                        d.classList.remove('active');
+                        d.parentElement.querySelector('.custom-select-trigger').classList.remove('active');
+                    }
+                });
+
+                dropdown.classList.toggle('active');
+                trigger.classList.toggle('active');
+            });
+
+            // 处理选项选择
+            options.forEach(option => {
+                const checkbox = option.querySelector('input[type="checkbox"]');
+
+                option.addEventListener('click', function(e) {
+                    if (e.target !== checkbox) {
+                        checkbox.checked = !checkbox.checked;
+                    }
+                    updateCustomSelectDisplay(selectId);
+                });
+
+                checkbox.addEventListener('change', function() {
+                    updateCustomSelectDisplay(selectId);
+                });
+            });
+
+            // 点击外部关闭下拉框
+            document.addEventListener('click', function(e) {
+                if (!selectElement.contains(e.target)) {
+                    dropdown.classList.remove('active');
+                    trigger.classList.remove('active');
+                }
+            });
+        }
+
+        function updateCustomSelectDisplay(selectId) {
+            const selectElement = document.getElementById(selectId);
+            const valuesContainer = selectElement.querySelector('.custom-select-values');
+            const checkboxes = selectElement.querySelectorAll('input[type="checkbox"]:checked');
+
+            valuesContainer.innerHTML = '';
+
+            if (checkboxes.length === 0) {
+                const placeholder = document.createElement('span');
+                placeholder.className = 'custom-select-placeholder';
+                placeholder.textContent = selectElement.querySelector('.custom-select-placeholder')?.textContent || '请选择';
+                valuesContainer.appendChild(placeholder);
+            } else {
+                checkboxes.forEach(checkbox => {
+                    const tag = document.createElement('span');
+                    tag.className = 'custom-select-tag';
+                    tag.innerHTML = `
+                        ${checkbox.value}
+                        <span class="custom-select-tag-close" data-value="${checkbox.value}">×</span>
+                    `;
+
+                    tag.querySelector('.custom-select-tag-close').addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        checkbox.checked = false;
+                        updateCustomSelectDisplay(selectId);
+                    });
+
+                    valuesContainer.appendChild(tag);
+                });
+            }
+        }
+
+        function getCustomSelectValues(selectId) {
+            const selectElement = document.getElementById(selectId);
+            const checkboxes = selectElement.querySelectorAll('input[type="checkbox"]:checked');
+            return Array.from(checkboxes).map(cb => cb.value);
+        }
+
+        function setCustomSelectValues(selectId, values) {
+            const selectElement = document.getElementById(selectId);
+            const checkboxes = selectElement.querySelectorAll('input[type="checkbox"]');
+
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = values.includes(checkbox.value);
+            });
+
+            updateCustomSelectDisplay(selectId);
+        }
+
+        function resetCustomSelect(selectId) {
+            const selectElement = document.getElementById(selectId);
+            const checkboxes = selectElement.querySelectorAll('input[type="checkbox"]');
+
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = false;
+            });
+
+            updateCustomSelectDisplay(selectId);
+        }
+
+        // 页面加载完成后初始化
+        window.onload = function() {
+            init();
+
+            // 初始化所有自定义下拉框
+            initCustomSelect('rule-products-select');
+            initCustomSelect('rule-platforms-select');
+            initCustomSelect('rule-media-select');
+            initCustomSelect('rule-channel-select');
+            initCustomSelect('rule-link-select');
+            initCustomSelect('rule-templates-select');
+        };
+    </script>
+</body>
+</html>

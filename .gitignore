@@ -1,0 +1,6 @@
+# 忽略文件
+*.txt
+OCPX2新功能产品需求文档PRD.md
+ocpx2功能原型图说明.md
+*.png
+ocpx2-demo.html
